@@ -124,7 +124,7 @@
           <div class="card notice-box">
             <strong>品評方式：</strong>
             <ol>
-              <li>依照您對各樣品之喜好程度在表中適當位置打「v」。</li>
+              <li>依照您對各樣品之喜好程度在表中選取適當選項。</li>
               <li>請由左而右品嘗樣品且不得更改順序，一個樣品一張樣品單，不可回頭品嘗樣品並修改填寫好的樣品單。</li>
               <li>請在品嘗每一個樣品前，以白開水漱口至口腔中沒有其他味道，再進行樣品評估。</li>
             </ol>
@@ -157,11 +157,11 @@
 
           <form id="eval-form" onsubmit="submitEval(event)">
             <div class="card">
-              <h2>【感官接受性】請依觀察、嗅覺及品嘗後產生的感覺在適當位置打「v」（單選）</h2>
+              <h2>【感官接受性】請依觀察、嗅覺及品嘗後產生的感覺選取適當選項（單選）</h2>
               <div class="matrix-grid" id="likert-grid"></div>
             </div>
             <div class="card">
-              <h2>【感官特性之評估】請依觀察、嗅覺、品嘗後產生的感覺在適當位置打「v」（可複選）</h2>
+              <h2>【感官特性之評估】請依觀察、嗅覺、品嘗後產生的感覺選取適當選項（可複選）</h2>
               <div class="matrix-grid" id="trait-grid"></div>
             </div>
             <div class="card actions">
@@ -268,7 +268,7 @@
     const RESPONSES_API_URL = 'https://script.google.com/macros/s/AKfycbwBLTUyEIoqckckRRFZCAa-IFnlPvYKf_ywhFZ9Q0Jg2gZOkbmhAXMt2KIJ-n-FssLr/exec';
     const PANELIST_API_URL = 'https://script.google.com/macros/s/AKfycbyOTMaXoqN_1KOMhKp4sXvYteFu5fk1GVnj3nOkK-jPVj4S-yVSmjcUcKI3jVMtXUGQpA/exec';
     const ADMIN_PASSKEY = '0916767';
-    const STORAGE_KEY = 'kombucha_sensory_v15_flow_guide';
+    const STORAGE_KEY = 'kombucha_sensory_v16_select_price';
     const DEFAULT_SAMPLES = ['293', '403', '513', '815', '353', '145'];
     const SAMPLE_NAMES = {
       '293': '脆梅發酵液組+10%糖漬液',
@@ -300,7 +300,7 @@
       { key: 'mouthfeel', title: '口感特性', type: 'checkbox', options: ['氣泡感', '酸澀感', '滑順感', '爽口感'] },
       { key: 'after_trait', title: '餘味特性', type: 'checkbox', options: ['甜餘味', '梅子餘味', '酒精餘味', '醋酸餘味'] },
       { key: 'buy', title: '購買意願', type: 'radio', options: ['絕對會', '可能會', '無想法', '可能不會', '絕對不會'] },
-      { key: 'price', title: '接受價格', note: '（約300ml）', type: 'radio', options: ['70-80 元', '60-70 元', '50-60 元', '40-50 元', '30-40 元'] }
+      { key: 'price', title: '接受價格', note: '（實際容量約300ml）', type: 'radio', options: ['70-80 元', '60-70 元', '50-60 元', '40-50 元', '30-40 元'] }
     ];
 
     const PALETTE = ['#2b7bba', '#e87d2a', '#8c8c8c', '#f2b705', '#3b5998', '#6b8e23'];
