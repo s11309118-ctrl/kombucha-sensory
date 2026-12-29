@@ -12,50 +12,59 @@
       --ok: #2e6f40; --warn: #a13a24;
     }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
-    header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 20px; position: sticky; top: 0; z-index: 10; }
-    .header-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    h1 { margin: 0; font-size: 1.3rem; }
-    .tabs { display: flex; gap: 8px; }
+    header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 16px; position: sticky; top: 0; z-index: 10; }
+    .header-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     button { cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 8px; font-size: 0.95rem; }
     button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
-    main { max-width: 1180px; margin: 20px auto; padding: 0 16px 56px; }
+    main { max-width: 1180px; margin: 18px auto; padding: 0 14px 56px; }
     section.panel { display: none; }
     section.panel.active { display: block; }
     .step-view { display: none; }
     .step-view.active { display: block; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .done-card { text-align: center; padding: 48px 24px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .done-card { text-align: center; padding: 44px 20px; }
     .done-card h2 { margin: 0 0 10px; font-size: 1.5rem; color: var(--accent); }
     .notice-box { background: #fcf8f2; border-left: 4px solid var(--accent); }
-    .notice-box ol { margin: 8px 0 0; padding-left: 22px; }
+    .notice-box ol { margin: 8px 0 0; padding-left: 20px; }
     .notice-box li { margin: 4px 0; }
-    .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .split-card { margin-bottom: 0; }
-    .locked-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 1.02rem; }
+    .locked-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 1rem; }
     .info-group { margin: 14px 0; }
     .info-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 8px; }
     .info-row label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
     label.block-label { display: block; font-weight: 600; margin-bottom: 6px; }
     input[type="number"], input[type="text"], input[type="password"] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; background: #fff; }
-    .table-wrap { overflow-x: auto; }
-    .matrix-table { width: 100%; border-collapse: collapse; min-width: 780px; }
-    .matrix-table th { background: #efe6da; border: 1px solid var(--line); padding: 10px 8px; font-size: 0.93rem; text-align: center; vertical-align: middle; }
-    .matrix-table td { border: 1px solid var(--line); padding: 0; vertical-align: top; background: #fcfaf7; }
-    .matrix-option { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-bottom: 1px solid #eee5d8; font-size: 0.92rem; cursor: pointer; }
+
+    /* 桌機維持矩陣表格，手機自動轉為純垂直卡片（完全不左右滑） */
+    .matrix-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .matrix-box { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fcfaf7; }
+    .matrix-head { background: #efe6da; padding: 10px 12px; font-weight: 700; text-align: center; border-bottom: 1px solid var(--line); font-size: 0.94rem; }
+    .matrix-note { font-size: 0.8rem; color: var(--muted); font-weight: 400; display: block; margin-top: 2px; }
+    .matrix-option { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #eee5d8; font-size: 0.93rem; cursor: pointer; }
     .matrix-option:last-child { border-bottom: none; }
     .matrix-option:hover { background: var(--accent-soft); }
     .matrix-option input { margin: 0; flex-shrink: 0; }
-    .matrix-note { font-size: 0.8rem; color: var(--muted); font-weight: 400; display: block; margin-top: 2px; }
+
+    @media (max-width: 680px) {
+      .matrix-grid { grid-template-columns: 1fr; }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+
     .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .status { color: var(--ok); font-weight: 600; }
     .error-msg { color: var(--warn); font-weight: 600; font-size: 0.9rem; }
     .muted { color: var(--muted); font-size: 0.88rem; }
-    .sample-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
-    .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+    .sample-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
     .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .chart-head h3 { margin: 0; font-size: 1rem; }
+    .table-wrap { overflow-x: auto; }
     table.summary { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     table.summary th, table.summary td { border: 1px solid var(--line); padding: 8px; text-align: center; }
     table.summary th { background: #efe6da; }
@@ -112,7 +121,7 @@
             <strong>品評方式</strong>
             <ol>
               <li>依照您對各樣品之喜好程度在表中適當位置勾選。</li>
-              <li>請由左而右品嚐樣品且不得更改順序，一個樣品一張樣品單，不可回頭品嚐樣品並修改填寫好的樣品單。</li>
+              <li>請依序品嚐樣品且不得更改順序，一個樣品一張樣品單，不可回頭品嚐樣品並修改填寫好的樣品單。</li>
               <li>請在品嚐每一個樣品前，以白開水漱口至口腔中沒有其他味道，再進行樣品評估。</li>
             </ol>
           </div>
@@ -132,11 +141,11 @@
           <form id="eval-form" onsubmit="submitEval(event)">
             <div class="card">
               <h2>【感官接受性】請依觀察、嗅覺及品嚐後產生的感覺在適當位置勾選（單選）</h2>
-              <div class="table-wrap"><table class="matrix-table" id="likert-table"></table></div>
+              <div class="matrix-grid" id="likert-grid"></div>
             </div>
             <div class="card">
               <h2>【感官特性之評估】請依觀察、嗅覺、品嚐後產生的感覺在適當位置勾選（可複選）</h2>
-              <div class="table-wrap"><table class="matrix-table" id="trait-table"></table></div>
+              <div class="matrix-grid" id="trait-grid"></div>
             </div>
             <div class="card actions">
               <button type="submit" class="primary" id="submit-btn">送出本份品評</button>
@@ -162,7 +171,7 @@
         <div class="split-grid" style="margin-top:12px;">
           <div>
             <label class="block-label" for="sample-count">樣品數量</label>
-            <input id="sample-count" type="number" min="1" max="20" value="1" />
+            <input id="sample-count" type="number" min="1" max="20" value="6" />
           </div>
           <div class="actions" style="align-items:flex-end;">
             <button type="button" class="primary" onclick="applySampleCount()">產生樣品欄位</button>
@@ -241,7 +250,16 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwBLTUyEIoqckckRRFZCAa-IFnlPvYKf_ywhFZ9Q0Jg2gZOkbmhAXMt2KIJ-n-FssLr/exec';
     const ADMIN_PASSKEY = '0916767';
-    const STORAGE_KEY = 'kombucha_sensory_v11';
+    const STORAGE_KEY = 'kombucha_sensory_v12_6samples';
+    const DEFAULT_SAMPLES = ['293', '403', '513', '815', '353', '145'];
+    const SAMPLE_NAMES = {
+      '293': '脆梅發酵液組+10%糖漬液',
+      '403': '脆梅發酵液組+20%糖漬液',
+      '513': '脆梅發酵液組+30%糖漬液',
+      '815': '對照組+10%糖漬液',
+      '353': '對照組+20%糖漬液',
+      '145': '對照組+30%糖漬液'
+    };
 
     const LIKERT_ITEMS = [
       { key: 'appearance', label: '外觀喜歡程度', note: '觀察產品後' },
@@ -275,10 +293,27 @@
     let rinseTimer = null;
     const charts = {};
 
-    function defaultState() { return { samples: ['293'], usedPanelists: [], sessionPanelist: null, sampleIndex: 0, responses: [] }; }
-    function loadState() { try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; } catch { return defaultState(); } }
+    function defaultState() {
+      return { samples: [...DEFAULT_SAMPLES], usedPanelists: [], sessionPanelist: null, sampleIndex: 0, responses: [] };
+    }
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          ...defaultState(),
+          ...parsed,
+          samples: Array.isArray(parsed.samples) && parsed.samples.length ? parsed.samples : [...DEFAULT_SAMPLES]
+        };
+      } catch {
+        return defaultState();
+      }
+    }
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function activeRows() { return Array.isArray(cloudRows) ? cloudRows : state.responses; }
+    function sampleLegend(code) {
+      const s = String(code);
+      return SAMPLE_NAMES[s] ? `${s}（${SAMPLE_NAMES[s]}）` : `樣品 ${s}`;
+    }
 
     function ensureSessionPanelist(forceNew = false) {
       if (state.sessionPanelist && !forceNew) return;
@@ -321,19 +356,36 @@
         document.getElementById('done-panelist-info').textContent = `品評員編號 #${state.sessionPanelist} 已完成全部 ${state.samples.length} 個樣品`;
         return;
       }
-      const code = state.samples[state.sampleIndex] || '293';
+      const code = state.samples[state.sampleIndex] || DEFAULT_SAMPLES[0];
       document.getElementById('sample-badge').textContent = `第 ${state.sampleIndex + 1} 杯｜樣品 ${code}`;
       document.getElementById('sample-progress').textContent = `進度：${state.sampleIndex} / ${state.samples.length}（不可自行切換或回頭修改）`;
       document.getElementById('panelist-badge').textContent = `編號 #${state.sessionPanelist}`;
     }
 
     function buildForm() {
-      document.getElementById('likert-table').innerHTML =
-        `<thead><tr>${LIKERT_ITEMS.map(item => `<th>${item.label}<span class="matrix-note">${item.note}</span></th>`).join('')}</tr></thead>` +
-        `<tbody><tr>${LIKERT_ITEMS.map(item => `<td>${LIKERT_CHOICES.map(c => `<label class="matrix-option"><input type="radio" name="likert_${item.key}" value="${c.value}" required /><span>${c.label}</span></label>`).join('')}</td>`).join('')}</tr></tbody>`;
-      document.getElementById('trait-table').innerHTML =
-        `<thead><tr>${CHECK_GROUPS.map(g => `<th>${g.title}${g.note ? `<span class="matrix-note">${g.note}</span>` : ''}</th>`).join('')}</tr></thead>` +
-        `<tbody><tr>${CHECK_GROUPS.map(g => `<td>${g.options.map(opt => `<label class="matrix-option"><input type="${g.type}" name="check_${g.key}" value="${opt}" /><span>${opt}</span></label>`).join('')}</td>`).join('')}</tr></tbody>`;
+      document.getElementById('likert-grid').innerHTML = LIKERT_ITEMS.map(item => `
+        <div class="matrix-box">
+          <div class="matrix-head">${item.label}<span class="matrix-note">${item.note}</span></div>
+          ${LIKERT_CHOICES.map(c => `
+            <label class="matrix-option">
+              <input type="radio" name="likert_${item.key}" value="${c.value}" required />
+              <span>${c.label}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+
+      document.getElementById('trait-grid').innerHTML = CHECK_GROUPS.map(g => `
+        <div class="matrix-box">
+          <div class="matrix-head">${g.title}${g.note ? `<span class="matrix-note">${g.note}</span>` : ''}</div>
+          ${g.options.map(opt => `
+            <label class="matrix-option">
+              <input type="${g.type}" name="check_${g.key}" value="${opt}" />
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
     }
 
     function showRinseModal(doneAll) {
@@ -403,7 +455,7 @@
 
     async function syncFromCloud() {
       try {
-        const res = await fetch(`${API_URL}?key=${encodeURIComponent(ADMIN_PASSKEY)}`);
+        const res = await fetch(`${API_URL}?key=${encodeURIComponent(ADMIN_PASSKEY)}&t=${Date.now()}`, { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok) return alert('同步失敗：請確認 Apps Script 已加入 doGet');
         cloudRows = json.rows || [];
@@ -424,9 +476,9 @@
     }
 
     function applySampleCount() {
-      const count = Math.max(1, Math.min(20, Number(document.getElementById('sample-count').value) || 1));
+      const count = Math.max(1, Math.min(20, Number(document.getElementById('sample-count').value) || 6));
       const cur = Array.from(document.querySelectorAll('.sample-code-input')).map(el => el.value.trim()).filter(Boolean);
-      renderSampleCodeInputs(Array.from({ length: count }, (_, i) => cur[i] || String(300 + i)));
+      renderSampleCodeInputs(Array.from({ length: count }, (_, i) => cur[i] || DEFAULT_SAMPLES[i] || String(300 + i)));
     }
     function renderSampleCodeInputs(codes) {
       document.getElementById('sample-codes-inputs').innerHTML = codes.map((c, i) => `<input type="text" class="sample-code-input" value="${esc(c)}" placeholder="樣品 ${i + 1}" />`).join('');
@@ -458,7 +510,7 @@
       const head = `<tr><th>樣品</th><th>n</th>${LIKERT_ITEMS.map(i => `<th>${i.label}</th>`).join('')}</tr>`;
       const body = state.samples.map(s => {
         const st = calcStats(s);
-        return `<tr><td><strong>${esc(s)}</strong></td><td>${st.n}</td>${LIKERT_ITEMS.map(i => `<td>${st[i.key].mean.toFixed(2)} ± ${st[i.key].sd.toFixed(2)}</td>`).join('')}</tr>`;
+        return `<tr><td><strong>${esc(sampleLegend(s))}</strong></td><td>${st.n}</td>${LIKERT_ITEMS.map(i => `<td>${st[i.key].mean.toFixed(2)} ± ${st[i.key].sd.toFixed(2)}</td>`).join('')}</tr>`;
       }).join('');
       document.getElementById('summary-table').innerHTML = head + body;
     }
@@ -484,7 +536,7 @@
             const rows = rowsAll.filter(r => String(r.sample) === String(s));
             const color = PALETTE[idx % PALETTE.length];
             return {
-              label: `樣品 ${s}`,
+              label: sampleLegend(s),
               data: optionsList.map(opt => rows.length ? Number(((rows.filter(r => (r.checks?.[groupKey] || []).includes(opt)).length / rows.length) * 100).toFixed(1)) : 0),
               borderColor: color, backgroundColor: 'transparent', borderWidth: 2, pointRadius: 2
             };
@@ -495,7 +547,7 @@
     }
     function renderAllCharts() {
       const rowsAll = activeRows();
-      const sampleLabels = state.samples.map(s => `樣品 ${s}`);
+      const sampleLabels = state.samples.map(s => sampleLegend(s));
 
       const scoreBuckets = { '不喜歡': [], '有點不喜歡': [], '沒有喜歡或不喜歡': [], '有點喜歡': [], '喜歡': [] };
       const scoreMap = { 1: '不喜歡', 2: '有點不喜歡', 3: '沒有喜歡或不喜歡', 4: '有點喜歡', 5: '喜歡' };
@@ -516,7 +568,7 @@
           datasets: state.samples.map((s, idx) => {
             const st = calcStats(s);
             const color = PALETTE[idx % PALETTE.length];
-            return { label: `樣品 ${s}`, data: LIKERT_ITEMS.map(i => Number(st[i.key].mean.toFixed(2))), borderColor: color, backgroundColor: 'transparent', borderWidth: 2, pointRadius: 2 };
+            return { label: sampleLegend(s), data: LIKERT_ITEMS.map(i => Number(st[i.key].mean.toFixed(2))), borderColor: color, backgroundColor: 'transparent', borderWidth: 2, pointRadius: 2 };
           })
         },
         options: { responsive: true, scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } } }
@@ -544,8 +596,7 @@
       const tmp = document.createElement('canvas');
       tmp.width = canvas.width; tmp.height = canvas.height;
       const ctx = tmp.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tmp.width, tmp.height);
-      ctx.drawImage(canvas, 0, 0);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tmp.width, tmp.height); ctx.drawImage(canvas, 0, 0);
       const a = document.createElement('a'); a.href = tmp.toDataURL('image/png'); a.download = `${filename}.png`; a.click();
     }
     function downloadCSV(filename, rows) {
@@ -553,12 +604,12 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
     }
     function exportRawCSV() {
-      const header = ['timestamp', 'sample', 'panelist', 'gender', 'age', ...LIKERT_ITEMS.map(i => i.key), ...CHECK_GROUPS.map(g => g.key)];
-      downloadCSV('kombucha_raw.csv', [header, ...activeRows().map(r => [r.timestamp, r.sample, r.panelist, r.gender, r.age, ...LIKERT_ITEMS.map(i => r.likert?.[i.key] ?? ''), ...CHECK_GROUPS.map(g => (r.checks?.[g.key] || []).join(' / '))])]);
+      const header = ['timestamp', 'sample', 'sample_name', 'panelist', 'gender', 'age', ...LIKERT_ITEMS.map(i => i.key), ...CHECK_GROUPS.map(g => g.key)];
+      downloadCSV('kombucha_raw.csv', [header, ...activeRows().map(r => [r.timestamp, r.sample, SAMPLE_NAMES[String(r.sample)] || '', r.panelist, r.gender, r.age, ...LIKERT_ITEMS.map(i => r.likert?.[i.key] ?? ''), ...CHECK_GROUPS.map(g => (r.checks?.[g.key] || []).join(' / '))])]);
     }
     function exportSummaryCSV() {
-      const header = ['sample', 'n', ...LIKERT_ITEMS.flatMap(i => [`${i.key}_mean`, `${i.key}_sd`])];
-      downloadCSV('kombucha_summary.csv', [header, ...state.samples.map(s => { const st = calcStats(s); return [s, st.n, ...LIKERT_ITEMS.flatMap(i => [st[i.key].mean.toFixed(2), st[i.key].sd.toFixed(2)])]; })]);
+      const header = ['sample', 'sample_name', 'n', ...LIKERT_ITEMS.flatMap(i => [`${i.key}_mean`, `${i.key}_sd`])];
+      downloadCSV('kombucha_summary.csv', [header, ...state.samples.map(s => { const st = calcStats(s); return [s, SAMPLE_NAMES[String(s)] || '', st.n, ...LIKERT_ITEMS.flatMap(i => [st[i.key].mean.toFixed(2), st[i.key].sd.toFixed(2)])]; })]);
     }
     function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
