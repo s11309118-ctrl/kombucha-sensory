@@ -35,6 +35,10 @@
     .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .split-card { margin-bottom: 0; }
     .locked-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 1rem; }
+    .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .flow-badge { display: flex; flex-direction: column; gap: 2px; background: var(--accent-soft); border: 1px solid var(--accent); padding: 9px 12px; border-radius: 10px; }
+    .flow-step { font-weight: 700; font-size: 0.96rem; color: var(--ink); }
+    .flow-sub { font-size: 0.8rem; color: var(--muted); }
     .info-group { margin: 14px 0; }
     .info-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 8px; }
     .info-row label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
@@ -53,6 +57,7 @@
     @media (max-width: 680px) {
       .matrix-grid { grid-template-columns: 1fr; }
       .chart-grid { grid-template-columns: 1fr; }
+      .flow-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -117,11 +122,11 @@
       <div id="step-eval" class="step-view">
         <div id="eval-active-wrap">
           <div class="card notice-box">
-            <strong>品評方式</strong>
+            <strong>品評方式：</strong>
             <ol>
-              <li>依照您對各樣品之喜好程度在表中適當位置勾選。</li>
-              <li>請依序品嚐樣品且不得更改順序，一個樣品一張樣品單，不可回頭品嚐樣品並修改填寫好的樣品單。</li>
-              <li>請在品嚐每一個樣品前，以白開水漱口至口腔中沒有其他味道，再進行樣品評估。</li>
+              <li>依照您對各樣品之喜好程度在表中適當位置打「v」。</li>
+              <li>請由左而右品嘗樣品且不得更改順序，一個樣品一張樣品單，不可回頭品嘗樣品並修改填寫好的樣品單。</li>
+              <li>請在品嘗每一個樣品前，以白開水漱口至口腔中沒有其他味道，再進行樣品評估。</li>
             </ol>
           </div>
 
@@ -137,13 +142,26 @@
             </div>
           </div>
 
+          <div class="card">
+            <label class="block-label">品評流程</label>
+            <div class="flow-grid">
+              <div class="flow-badge"><span class="flow-step">1. 觀察色澤</span><span class="flow-sub">看顏色與澄清度</span></div>
+              <div class="flow-badge"><span class="flow-step">2. 聞味道</span><span class="flow-sub">輕嗅香氣與風味</span></div>
+              <div class="flow-badge"><span class="flow-step">3. 品嘗</span><span class="flow-sub">小口喝並感受口感</span></div>
+              <div class="flow-badge"><span class="flow-step">4. 感覺殘留味道</span><span class="flow-sub">吞下後留意餘味</span></div>
+              <div class="flow-badge"><span class="flow-step">5. 漱口</span><span class="flow-sub">白開水清口無殘留</span></div>
+              <div class="flow-badge"><span class="flow-step">6. 下一個</span><span class="flow-sub">送出後進下一杯</span></div>
+            </div>
+            <div class="muted" style="margin-top:8px;">請依序完成觀察色澤、聞味道、品嘗與感覺殘留味道後再送出；送出後以白開水漱口，再進行下一個樣品。</div>
+          </div>
+
           <form id="eval-form" onsubmit="submitEval(event)">
             <div class="card">
-              <h2>【感官接受性】請依觀察、嗅覺及品嚐後產生的感覺在適當位置勾選（單選）</h2>
+              <h2>【感官接受性】請依觀察、嗅覺及品嘗後產生的感覺在適當位置打「v」（單選）</h2>
               <div class="matrix-grid" id="likert-grid"></div>
             </div>
             <div class="card">
-              <h2>【感官特性之評估】請依觀察、嗅覺、品嚐後產生的感覺在適當位置勾選（可複選）</h2>
+              <h2>【感官特性之評估】請依觀察、嗅覺、品嘗後產生的感覺在適當位置打「v」（可複選）</h2>
               <div class="matrix-grid" id="trait-grid"></div>
             </div>
             <div class="card actions">
@@ -250,7 +268,7 @@
     const RESPONSES_API_URL = 'https://script.google.com/macros/s/AKfycbwBLTUyEIoqckckRRFZCAa-IFnlPvYKf_ywhFZ9Q0Jg2gZOkbmhAXMt2KIJ-n-FssLr/exec';
     const PANELIST_API_URL = 'https://script.google.com/macros/s/AKfycbyOTMaXoqN_1KOMhKp4sXvYteFu5fk1GVnj3nOkK-jPVj4S-yVSmjcUcKI3jVMtXUGQpA/exec';
     const ADMIN_PASSKEY = '0916767';
-    const STORAGE_KEY = 'kombucha_sensory_v14_dual_api';
+    const STORAGE_KEY = 'kombucha_sensory_v15_flow_guide';
     const DEFAULT_SAMPLES = ['293', '403', '513', '815', '353', '145'];
     const SAMPLE_NAMES = {
       '293': '脆梅發酵液組+10%糖漬液',
@@ -264,7 +282,7 @@
     const LIKERT_ITEMS = [
       { key: 'appearance', label: '外觀喜歡程度', note: '觀察產品後' },
       { key: 'aroma', label: '香味喜歡程度', note: '嗅聞產品後' },
-      { key: 'flavor', label: '風味喜歡程度', note: '品嚐產品後' },
+      { key: 'flavor', label: '風味喜歡程度', note: '品嘗產品後' },
       { key: 'aftertaste', label: '餘味喜歡程度', note: '吞下產品後' },
       { key: 'overall', label: '整體喜歡程度', note: '產品整體' }
     ];
