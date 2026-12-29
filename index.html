@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>康普茶－消費者品評試驗</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #faf6f0; --card: #ffffff; --ink: #2b2118; --muted: #6e5d4f;
+      --accent: #9a5b13; --accent-soft: #f3e5d3; --line: #e4d8c8;
+      --ok: #2e6f40; --warn: #a13a24;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 20px; position: sticky; top: 0; z-index: 10; }
+    .header-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.3rem; }
+    .tabs { display: flex; gap: 8px; }
+    button { cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 8px; font-size: 0.95rem; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+    main { max-width: 1180px; margin: 20px auto; padding: 0 16px 56px; }
+    section.panel { display: none; }
+    section.panel.active { display: block; }
+    .step-view { display: none; }
+    .step-view.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .done-card { text-align: center; padding: 48px 24px; }
+    .done-card h2 { margin: 0 0 10px; font-size: 1.5rem; color: var(--accent); }
+    .notice-box { background: #fcf8f2; border-left: 4px solid var(--accent); }
+    .notice-box ol { margin: 8px 0 0; padding-left: 22px; }
+    .notice-box li { margin: 4px 0; }
+    .split-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .split-card { margin-bottom: 0; }
+    .locked-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 1.02rem; }
+    .info-group { margin: 14px 0; }
+    .info-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 8px; }
+    .info-row label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; cursor: pointer; }
+    label.block-label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input[type="number"], input[type="text"], input[type="password"] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; background: #fff; }
+    .table-wrap { overflow-x: auto; }
+    .matrix-table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    .matrix-table th { background: #efe6da; border: 1px solid var(--line); padding: 10px 8px; font-size: 0.93rem; text-align: center; vertical-align: middle; }
+    .matrix-table td { border: 1px solid var(--line); padding: 0; vertical-align: top; background: #fcfaf7; }
+    .matrix-option { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-bottom: 1px solid #eee5d8; font-size: 0.92rem; cursor: pointer; }
+    .matrix-option:last-child { border-bottom: none; }
+    .matrix-option:hover { background: var(--accent-soft); }
+    .matrix-option input { margin: 0; flex-shrink: 0; }
+    .matrix-note { font-size: 0.8rem; color: var(--muted); font-weight: 400; display: block; margin-top: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .status { color: var(--ok); font-weight: 600; }
+    .error-msg { color: var(--warn); font-weight: 600; font-size: 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .sample-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+    .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .chart-head h3 { margin: 0; font-size: 1rem; }
+    table.summary { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table.summary th, table.summary td { border: 1px solid var(--line); padding: 8px; text-align: center; }
+    table.summary th { background: #efe6da; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(25, 18, 12, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border-radius: 14px; padding: 22px; width: 100%; max-width: 380px; border: 1px solid var(--line); text-align: left; }
+    .rinse-modal { text-align: center; max-width: 400px; }
+    .countdown-pill { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>康普茶－消費者品評試驗</h1>
+      <div class="tabs">
+        <button id="tab-eval" class="active" onclick="switchTab('eval')">填寫品評</button>
+        <button id="tab-admin" onclick="openAdminGate()">🔒 管理與統計端</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="panel-eval" class="panel active">
+      <div id="step-info" class="step-view active">
+        <div class="card">
+          <h2>步驟 1／2：個人資訊調查</h2>
+          <p class="muted">請先完成以下基本資料，系統將自動分配您的品評員編號並進入品評頁。</p>
+          <div class="info-group">
+            <div class="info-row">
+              <strong>您的性別：</strong>
+              <label><input type="radio" name="gender" value="男" required /> 男</label>
+              <label><input type="radio" name="gender" value="女" required /> 女</label>
+            </div>
+          </div>
+          <div class="info-group">
+            <div class="info-row">
+              <strong>您的年齡：</strong>
+              <label><input type="radio" name="age" value="20歲以下" required /> 20 歲以下</label>
+              <label><input type="radio" name="age" value="21-30歲" required /> 21-30 歲</label>
+              <label><input type="radio" name="age" value="31-40歲" required /> 31-40 歲</label>
+              <label><input type="radio" name="age" value="40歲以上" required /> 40 歲以上</label>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:18px;">
+            <button type="button" class="primary" onclick="goToEvalStep()">下一步：開始品評</button>
+            <span class="error-msg" id="info-error"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="step-eval" class="step-view">
+        <div id="eval-active-wrap">
+          <div class="card notice-box">
+            <strong>品評方式</strong>
+            <ol>
+              <li>依照您對各樣品之喜好程度在表中適當位置勾選。</li>
+              <li>請由左而右品嚐樣品且不得更改順序，一個樣品一張樣品單，不可回頭品嚐樣品並修改填寫好的樣品單。</li>
+              <li>請在品嚐每一個樣品前，以白開水漱口至口腔中沒有其他味道，再進行樣品評估。</li>
+            </ol>
+          </div>
+
+          <div class="split-grid">
+            <div class="card split-card">
+              <label class="block-label">目前樣品（系統鎖定順序）</label>
+              <div class="locked-badge" id="sample-badge">第 1 杯｜樣品 293</div>
+              <div class="muted" id="sample-progress" style="margin-top:8px;"></div>
+            </div>
+            <div class="card split-card">
+              <label class="block-label">品評員編號（系統 1～71 自動分配）</label>
+              <div class="locked-badge" id="panelist-badge">編號 #--</div>
+            </div>
+          </div>
+
+          <form id="eval-form" onsubmit="submitEval(event)">
+            <div class="card">
+              <h2>【感官接受性】請依觀察、嗅覺及品嚐後產生的感覺在適當位置勾選（單選）</h2>
+              <div class="table-wrap"><table class="matrix-table" id="likert-table"></table></div>
+            </div>
+            <div class="card">
+              <h2>【感官特性之評估】請依觀察、嗅覺、品嚐後產生的感覺在適當位置勾選（可複選）</h2>
+              <div class="table-wrap"><table class="matrix-table" id="trait-table"></table></div>
+            </div>
+            <div class="card actions">
+              <button type="submit" class="primary" id="submit-btn">送出本份品評</button>
+              <span class="status" id="submit-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div id="done-card" class="card done-card" style="display:none;">
+          <h2>感謝大家協助！</h2>
+          <p style="margin:0; font-size:1.05rem;">您已完成本次康普茶感官品評試驗的所有樣品，現在可以直接關閉此頁面。</p>
+          <p class="muted" id="done-panelist-info" style="margin-top:10px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-admin" class="panel">
+      <div class="card">
+        <div class="actions" style="justify-content:space-between;">
+          <h2 style="margin:0;">樣品管理、雲端同步與匯出</h2>
+          <button type="button" onclick="lockAdmin()">鎖定管理端</button>
+        </div>
+        <div class="split-grid" style="margin-top:12px;">
+          <div>
+            <label class="block-label" for="sample-count">樣品數量</label>
+            <input id="sample-count" type="number" min="1" max="20" value="1" />
+          </div>
+          <div class="actions" style="align-items:flex-end;">
+            <button type="button" class="primary" onclick="applySampleCount()">產生樣品欄位</button>
+            <button type="button" onclick="startNextRespondentFromAdmin()">下一位受測者（抽新號）</button>
+            <button type="button" onclick="syncFromCloud()">從試算表更新全體資料</button>
+            <button type="button" onclick="resetPanelistPool()">重置 1～71 抽籤池</button>
+          </div>
+        </div>
+        <div class="sample-list" id="sample-codes-inputs"></div>
+        <div class="actions" style="margin-top:12px;">
+          <button type="button" onclick="saveSampleCodes()">儲存樣品編號</button>
+          <button type="button" onclick="exportRawCSV()">匯出原始資料 CSV</button>
+          <button type="button" onclick="exportSummaryCSV()">匯出統計摘要 CSV</button>
+          <button type="button" onclick="clearResponses()">清空本機紀錄</button>
+          <span class="muted" id="record-count"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>感官接受性統計（平均數 ± 標準差）</h2>
+        <div class="table-wrap"><table class="summary" id="summary-table"></table></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <div class="chart-head"><h3>整體接受性橫條百分圖</h3><button type="button" onclick="downloadChartPNG('overallStackedChart','整體接受性橫條百分圖')">下載 PNG</button></div>
+          <canvas id="overallStackedChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>整體接受程度（雷達圖，0～5）</h3><button type="button" onclick="downloadChartPNG('radarOverallChart','整體接受程度雷達圖')">下載 PNG</button></div>
+          <canvas id="radarOverallChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>消費者購買意願橫條百分圖</h3><button type="button" onclick="downloadChartPNG('buyStackedChart','購買意願橫條百分圖')">下載 PNG</button></div>
+          <canvas id="buyStackedChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>香氣特性（雷達圖）</h3><button type="button" onclick="downloadChartPNG('radarAromaChart','香氣特性雷達圖')">下載 PNG</button></div>
+          <canvas id="radarAromaChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>風味特性（雷達圖）</h3><button type="button" onclick="downloadChartPNG('radarFlavorChart','風味特性雷達圖')">下載 PNG</button></div>
+          <canvas id="radarFlavorChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="chart-head"><h3>色澤外觀與口感特性（雷達圖）</h3><button type="button" onclick="downloadChartPNG('radarColorMouthChart','色澤與口感雷達圖')">下載 PNG</button></div>
+          <canvas id="radarColorMouthChart"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="rinse-modal">
+    <div class="modal rinse-modal">
+      <h2 id="rinse-title" style="margin:0 0 8px;">請先漱口！</h2>
+      <p id="rinse-desc" style="margin:0; color:var(--muted);">已送出本份品評單，請以白開水漱口至口腔無殘留味道，再進行下一個樣品。</p>
+      <div class="countdown-pill" id="rinse-countdown">3 秒後自動關閉</div>
+      <div style="margin-top:14px;"><button type="button" onclick="closeRinseModal()">立即關閉</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="passkey-modal">
+    <div class="modal">
+      <h2>管理統計端通行密鑰</h2>
+      <form onsubmit="verifyPasskey(event)">
+        <input type="password" id="passkey-input" placeholder="輸入通行密鑰" required />
+        <div class="error-msg" id="passkey-error" style="margin-top:6px;"></div>
+        <div class="actions" style="margin-top:14px;">
+          <button type="submit" class="primary">解鎖</button>
+          <button type="button" onclick="closePasskeyModal()">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwBLTUyEIoqckckRRFZCAa-IFnlPvYKf_ywhFZ9Q0Jg2gZOkbmhAXMt2KIJ-n-FssLr/exec';
+    const ADMIN_PASSKEY = '0916767';
+    const STORAGE_KEY = 'kombucha_sensory_v11';
+
+    const LIKERT_ITEMS = [
+      { key: 'appearance', label: '外觀喜歡程度', note: '觀察產品後' },
+      { key: 'aroma', label: '香味喜歡程度', note: '嗅聞產品後' },
+      { key: 'flavor', label: '風味喜歡程度', note: '品嚐產品後' },
+      { key: 'aftertaste', label: '餘味喜歡程度', note: '吞下產品後' },
+      { key: 'overall', label: '整體喜歡程度', note: '產品整體' }
+    ];
+    const LIKERT_CHOICES = [
+      { label: '喜歡', value: 5 },
+      { label: '有點喜歡', value: 4 },
+      { label: '沒有喜歡或不喜歡', value: 3 },
+      { label: '有點不喜歡', value: 2 },
+      { label: '不喜歡', value: 1 }
+    ];
+    const CHECK_GROUPS = [
+      { key: 'color', title: '色澤外觀', type: 'checkbox', options: ['紅色', '淡橘色', '淡褐色', '均勻的', '澄清感'] },
+      { key: 'aroma_trait', title: '香氣特性', type: 'checkbox', options: ['香氣弱', '香氣適中', '甜香氣', '梅子香氣', '醋酸香氣', '發酵香氣', '酒精香氣'] },
+      { key: 'flavor_trait', title: '風味特性', type: 'checkbox', options: ['甜味', '醋味', '梅子味', '酒精味', '苦澀味', '異味'] },
+      { key: 'mouthfeel', title: '口感特性', type: 'checkbox', options: ['氣泡感', '酸澀感', '滑順感', '爽口感'] },
+      { key: 'after_trait', title: '餘味特性', type: 'checkbox', options: ['甜餘味', '梅子餘味', '酒精餘味', '醋酸餘味'] },
+      { key: 'buy', title: '購買意願', type: 'radio', options: ['絕對會', '可能會', '無想法', '可能不會', '絕對不會'] },
+      { key: 'price', title: '接受價格', note: '（約300ml）', type: 'radio', options: ['70-80 元', '60-70 元', '50-60 元', '40-50 元', '30-40 元'] }
+    ];
+
+    const PALETTE = ['#2b7bba', '#e87d2a', '#8c8c8c', '#f2b705', '#3b5998', '#6b8e23'];
+    let state = loadState();
+    let cloudRows = null;
+    let currentDemographics = null;
+    let adminUnlocked = false;
+    let rinseTimer = null;
+    const charts = {};
+
+    function defaultState() { return { samples: ['293'], usedPanelists: [], sessionPanelist: null, sampleIndex: 0, responses: [] }; }
+    function loadState() { try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; } catch { return defaultState(); } }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function activeRows() { return Array.isArray(cloudRows) ? cloudRows : state.responses; }
+
+    function ensureSessionPanelist(forceNew = false) {
+      if (state.sessionPanelist && !forceNew) return;
+      const pool = Array.from({ length: 71 }, (_, i) => i + 1).filter(n => !state.usedPanelists.includes(n));
+      const src = pool.length ? pool : Array.from({ length: 71 }, (_, i) => i + 1);
+      state.sessionPanelist = src[Math.floor(Math.random() * src.length)];
+      state.sampleIndex = 0;
+      saveState();
+    }
+
+    function goToEvalStep() {
+      const genderEl = document.querySelector('input[name="gender"]:checked');
+      const ageEl = document.querySelector('input[name="age"]:checked');
+      if (!genderEl || !ageEl) { document.getElementById('info-error').textContent = '請先選擇性別與年齡。'; return; }
+      document.getElementById('info-error').textContent = '';
+      currentDemographics = { gender: genderEl.value, age: ageEl.value };
+      ensureSessionPanelist(!state.sessionPanelist);
+      renderEvalHeader();
+      document.getElementById('step-info').classList.remove('active');
+      document.getElementById('step-eval').classList.add('active');
+    }
+
+    function startNextRespondentFromAdmin() {
+      currentDemographics = null;
+      document.querySelectorAll('input[name="gender"], input[name="age"]').forEach(el => { el.checked = false; });
+      document.getElementById('eval-form').reset();
+      document.getElementById('submit-msg').textContent = '';
+      ensureSessionPanelist(true);
+      renderEvalHeader();
+      switchTab('eval');
+      document.getElementById('step-eval').classList.remove('active');
+      document.getElementById('step-info').classList.add('active');
+    }
+
+    function renderEvalHeader() {
+      const doneAll = state.sampleIndex >= state.samples.length;
+      document.getElementById('eval-active-wrap').style.display = doneAll ? 'none' : 'block';
+      document.getElementById('done-card').style.display = doneAll ? 'block' : 'none';
+      if (doneAll) {
+        document.getElementById('done-panelist-info').textContent = `品評員編號 #${state.sessionPanelist} 已完成全部 ${state.samples.length} 個樣品`;
+        return;
+      }
+      const code = state.samples[state.sampleIndex] || '293';
+      document.getElementById('sample-badge').textContent = `第 ${state.sampleIndex + 1} 杯｜樣品 ${code}`;
+      document.getElementById('sample-progress').textContent = `進度：${state.sampleIndex} / ${state.samples.length}（不可自行切換或回頭修改）`;
+      document.getElementById('panelist-badge').textContent = `編號 #${state.sessionPanelist}`;
+    }
+
+    function buildForm() {
+      document.getElementById('likert-table').innerHTML =
+        `<thead><tr>${LIKERT_ITEMS.map(item => `<th>${item.label}<span class="matrix-note">${item.note}</span></th>`).join('')}</tr></thead>` +
+        `<tbody><tr>${LIKERT_ITEMS.map(item => `<td>${LIKERT_CHOICES.map(c => `<label class="matrix-option"><input type="radio" name="likert_${item.key}" value="${c.value}" required /><span>${c.label}</span></label>`).join('')}</td>`).join('')}</tr></tbody>`;
+      document.getElementById('trait-table').innerHTML =
+        `<thead><tr>${CHECK_GROUPS.map(g => `<th>${g.title}${g.note ? `<span class="matrix-note">${g.note}</span>` : ''}</th>`).join('')}</tr></thead>` +
+        `<tbody><tr>${CHECK_GROUPS.map(g => `<td>${g.options.map(opt => `<label class="matrix-option"><input type="${g.type}" name="check_${g.key}" value="${opt}" /><span>${opt}</span></label>`).join('')}</td>`).join('')}</tr></tbody>`;
+    }
+
+    function showRinseModal(doneAll) {
+      clearInterval(rinseTimer);
+      let left = 3;
+      document.getElementById('rinse-title').textContent = doneAll ? '已完成全部樣品！' : '請先以白開水漱口！';
+      document.getElementById('rinse-desc').textContent = doneAll
+        ? '感謝大家協助完成本次品評！'
+        : '已送出本份品評單，請漱口至口腔無殘留味道再評下一個樣品。';
+      document.getElementById('rinse-countdown').textContent = `${left} 秒後自動關閉`;
+      document.getElementById('rinse-modal').classList.add('open');
+      rinseTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) closeRinseModal();
+        else document.getElementById('rinse-countdown').textContent = `${left} 秒後自動關閉`;
+      }, 1000);
+    }
+    function closeRinseModal() { clearInterval(rinseTimer); rinseTimer = null; document.getElementById('rinse-modal').classList.remove('open'); }
+
+    async function submitEval(e) {
+      e.preventDefault();
+      if (state.sampleIndex >= state.samples.length || !currentDemographics) return;
+      const sample = state.samples[state.sampleIndex];
+      const likert = Object.fromEntries(LIKERT_ITEMS.map(i => [i.key, Number(document.querySelector(`input[name="likert_${i.key}"]:checked`).value)]));
+      const checks = Object.fromEntries(CHECK_GROUPS.map(g => [g.key, Array.from(document.querySelectorAll(`input[name="check_${g.key}"]:checked`)).map(el => el.value)]));
+      const record = { timestamp: new Date().toISOString(), sample, panelist: state.sessionPanelist, gender: currentDemographics.gender, age: currentDemographics.age, likert, checks };
+
+      state.responses.push(record);
+      if (!state.usedPanelists.includes(state.sessionPanelist)) state.usedPanelists.push(state.sessionPanelist);
+      state.sampleIndex += 1;
+      saveState();
+
+      if (API_URL) {
+        try {
+          await fetch(API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(record) });
+        } catch {}
+      }
+
+      const doneAll = state.sampleIndex >= state.samples.length;
+      e.target.reset();
+      renderEvalHeader();
+      showRinseModal(doneAll);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('section.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+      if (tab === 'admin' && adminUnlocked) renderAdmin();
+    }
+    function openAdminGate() {
+      if (adminUnlocked) return switchTab('admin');
+      document.getElementById('passkey-input').value = '';
+      document.getElementById('passkey-error').textContent = '';
+      document.getElementById('passkey-modal').classList.add('open');
+    }
+    function closePasskeyModal() { document.getElementById('passkey-modal').classList.remove('open'); }
+    function verifyPasskey(e) {
+      e.preventDefault();
+      if (document.getElementById('passkey-input').value === ADMIN_PASSKEY) {
+        adminUnlocked = true; document.getElementById('tab-admin').textContent = '🔓 管理與統計端';
+        closePasskeyModal(); switchTab('admin');
+      } else { document.getElementById('passkey-error').textContent = '通行密鑰錯誤'; }
+    }
+    function lockAdmin() { adminUnlocked = false; document.getElementById('tab-admin').textContent = '🔒 管理與統計端'; switchTab('eval'); }
+
+    async function syncFromCloud() {
+      try {
+        const res = await fetch(`${API_URL}?key=${encodeURIComponent(ADMIN_PASSKEY)}`);
+        const json = await res.json();
+        if (!json.ok) return alert('同步失敗：請確認 Apps Script 已加入 doGet');
+        cloudRows = json.rows || [];
+        renderAdmin();
+        alert(`已同步雲端共 ${cloudRows.length} 筆資料`);
+      } catch {
+        alert('無法讀取雲端資料，請確認 Apps Script 已部署新版本。');
+      }
+    }
+
+    function renderAdmin() {
+      document.getElementById('sample-count').value = state.samples.length;
+      renderSampleCodeInputs(state.samples);
+      const srcLabel = Array.isArray(cloudRows) ? '雲端試算表' : '本機暫存';
+      document.getElementById('record-count').textContent = `${srcLabel}共 ${activeRows().length} 筆紀錄`;
+      renderSummaryTable();
+      renderAllCharts();
+    }
+
+    function applySampleCount() {
+      const count = Math.max(1, Math.min(20, Number(document.getElementById('sample-count').value) || 1));
+      const cur = Array.from(document.querySelectorAll('.sample-code-input')).map(el => el.value.trim()).filter(Boolean);
+      renderSampleCodeInputs(Array.from({ length: count }, (_, i) => cur[i] || String(300 + i)));
+    }
+    function renderSampleCodeInputs(codes) {
+      document.getElementById('sample-codes-inputs').innerHTML = codes.map((c, i) => `<input type="text" class="sample-code-input" value="${esc(c)}" placeholder="樣品 ${i + 1}" />`).join('');
+    }
+    function saveSampleCodes() {
+      const codes = Array.from(document.querySelectorAll('.sample-code-input')).map(el => el.value.trim()).filter(Boolean);
+      if (!codes.length) return alert('至少需要 1 個樣品編號');
+      state.samples = codes; state.sampleIndex = 0; saveState(); renderEvalHeader(); renderAdmin(); alert('已更新樣品編號並重設順序');
+    }
+    function resetPanelistPool() { state.usedPanelists = []; ensureSessionPanelist(true); saveState(); renderEvalHeader(); alert('已重置 1～71 抽籤池'); }
+    function clearResponses() {
+      if (!confirm('確定清空本機紀錄？')) return;
+      state.responses = []; cloudRows = null; state.usedPanelists = []; currentDemographics = null; ensureSessionPanelist(true); saveState(); renderAdmin();
+    }
+
+    function calcStats(sample) {
+      const rows = activeRows().filter(r => String(r.sample) === String(sample));
+      const out = { n: rows.length };
+      for (const i of LIKERT_ITEMS) {
+        const vals = rows.map(r => Number(r.likert?.[i.key] || 0)).filter(v => v > 0);
+        const mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+        const sd = vals.length > 1 ? Math.sqrt(vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (vals.length - 1)) : 0;
+        out[i.key] = { mean, sd };
+      }
+      return out;
+    }
+
+    function renderSummaryTable() {
+      const head = `<tr><th>樣品</th><th>n</th>${LIKERT_ITEMS.map(i => `<th>${i.label}</th>`).join('')}</tr>`;
+      const body = state.samples.map(s => {
+        const st = calcStats(s);
+        return `<tr><td><strong>${esc(s)}</strong></td><td>${st.n}</td>${LIKERT_ITEMS.map(i => `<td>${st[i.key].mean.toFixed(2)} ± ${st[i.key].sd.toFixed(2)}</td>`).join('')}</tr>`;
+      }).join('');
+      document.getElementById('summary-table').innerHTML = head + body;
+    }
+
+    function mountChart(id, config) {
+      charts[id]?.destroy();
+      charts[id] = new Chart(document.getElementById(id), config);
+    }
+    function buildStackedConfig(labels, seriesMap, colors) {
+      return {
+        type: 'bar',
+        data: { labels, datasets: Object.entries(seriesMap).map(([name, arr], idx) => ({ label: name, data: arr, backgroundColor: colors[idx % colors.length] })) },
+        options: { indexAxis: 'y', responsive: true, scales: { x: { stacked: true, min: 0, max: 100, ticks: { callback: v => v + '%' } }, y: { stacked: true } } }
+      };
+    }
+    function buildRadarConfig(groupKey, optionsList, maxVal) {
+      const rowsAll = activeRows();
+      return {
+        type: 'radar',
+        data: {
+          labels: optionsList,
+          datasets: state.samples.map((s, idx) => {
+            const rows = rowsAll.filter(r => String(r.sample) === String(s));
+            const color = PALETTE[idx % PALETTE.length];
+            return {
+              label: `樣品 ${s}`,
+              data: optionsList.map(opt => rows.length ? Number(((rows.filter(r => (r.checks?.[groupKey] || []).includes(opt)).length / rows.length) * 100).toFixed(1)) : 0),
+              borderColor: color, backgroundColor: 'transparent', borderWidth: 2, pointRadius: 2
+            };
+          })
+        },
+        options: { responsive: true, scales: { r: { beginAtZero: true, max: maxVal ?? 100 } } }
+      };
+    }
+    function renderAllCharts() {
+      const rowsAll = activeRows();
+      const sampleLabels = state.samples.map(s => `樣品 ${s}`);
+
+      const scoreBuckets = { '不喜歡': [], '有點不喜歡': [], '沒有喜歡或不喜歡': [], '有點喜歡': [], '喜歡': [] };
+      const scoreMap = { 1: '不喜歡', 2: '有點不喜歡', 3: '沒有喜歡或不喜歡', 4: '有點喜歡', 5: '喜歡' };
+      state.samples.forEach(s => {
+        const rs = rowsAll.filter(r => String(r.sample) === String(s));
+        const total = rs.length || 1;
+        [1, 2, 3, 4, 5].forEach(v => {
+          const cnt = rs.filter(r => Number(r.likert?.overall) === v).length;
+          scoreBuckets[scoreMap[v]].push(rs.length ? Number(((cnt / total) * 100).toFixed(1)) : 0);
+        });
+      });
+      mountChart('overallStackedChart', buildStackedConfig(sampleLabels, scoreBuckets, ['#4a90e2', '#e87d2a', '#9e9e9e', '#f2b705', '#2f5597']));
+
+      mountChart('radarOverallChart', {
+        type: 'radar',
+        data: {
+          labels: LIKERT_ITEMS.map(i => i.label),
+          datasets: state.samples.map((s, idx) => {
+            const st = calcStats(s);
+            const color = PALETTE[idx % PALETTE.length];
+            return { label: `樣品 ${s}`, data: LIKERT_ITEMS.map(i => Number(st[i.key].mean.toFixed(2))), borderColor: color, backgroundColor: 'transparent', borderWidth: 2, pointRadius: 2 };
+          })
+        },
+        options: { responsive: true, scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } } }
+      });
+
+      const buyOrder = ['絕對不會', '可能不會', '無想法', '可能會', '絕對會'];
+      const buyBuckets = Object.fromEntries(buyOrder.map(k => [k, []]));
+      state.samples.forEach(s => {
+        const rs = rowsAll.filter(r => String(r.sample) === String(s));
+        const total = rs.length || 1;
+        buyOrder.forEach(opt => {
+          const cnt = rs.filter(r => (r.checks?.buy || []).includes(opt)).length;
+          buyBuckets[opt].push(rs.length ? Number(((cnt / total) * 100).toFixed(1)) : 0);
+        });
+      });
+      mountChart('buyStackedChart', buildStackedConfig(sampleLabels, buyBuckets, ['#4a90e2', '#e87d2a', '#9e9e9e', '#f2b705', '#2f5597']));
+
+      mountChart('radarAromaChart', buildRadarConfig('aroma_trait', CHECK_GROUPS[1].options));
+      mountChart('radarFlavorChart', buildRadarConfig('flavor_trait', CHECK_GROUPS[2].options));
+      mountChart('radarColorMouthChart', buildRadarConfig('color', [...CHECK_GROUPS[0].options, ...CHECK_GROUPS[3].options]));
+    }
+
+    function downloadChartPNG(canvasId, filename) {
+      const canvas = document.getElementById(canvasId);
+      const tmp = document.createElement('canvas');
+      tmp.width = canvas.width; tmp.height = canvas.height;
+      const ctx = tmp.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tmp.width, tmp.height);
+      ctx.drawImage(canvas, 0, 0);
+      const a = document.createElement('a'); a.href = tmp.toDataURL('image/png'); a.download = `${filename}.png`; a.click();
+    }
+    function downloadCSV(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
+    }
+    function exportRawCSV() {
+      const header = ['timestamp', 'sample', 'panelist', 'gender', 'age', ...LIKERT_ITEMS.map(i => i.key), ...CHECK_GROUPS.map(g => g.key)];
+      downloadCSV('kombucha_raw.csv', [header, ...activeRows().map(r => [r.timestamp, r.sample, r.panelist, r.gender, r.age, ...LIKERT_ITEMS.map(i => r.likert?.[i.key] ?? ''), ...CHECK_GROUPS.map(g => (r.checks?.[g.key] || []).join(' / '))])]);
+    }
+    function exportSummaryCSV() {
+      const header = ['sample', 'n', ...LIKERT_ITEMS.flatMap(i => [`${i.key}_mean`, `${i.key}_sd`])];
+      downloadCSV('kombucha_summary.csv', [header, ...state.samples.map(s => { const st = calcStats(s); return [s, st.n, ...LIKERT_ITEMS.flatMap(i => [st[i.key].mean.toFixed(2), st[i.key].sd.toFixed(2)])]; })]);
+    }
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+    buildForm();
+    ensureSessionPanelist(false);
+    renderEvalHeader();
+  </script>
+</body>
+</html>
